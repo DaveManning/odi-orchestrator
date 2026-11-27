@@ -15,7 +15,7 @@ One landing page, three animated sections:
 | --- | --- | --- |
 | Hero | Grease Pencil (Blender), 12s splash | In progress, separate track |
 | About | Pinned 7-panel horizontal scroll, Rive finale on Panel 7 | Panels done; finale = `monitors.riv`, in progress |
-| CASE | Six case-study graphics | Not started (one handbag file in repo) |
+| CASE | Six case-study graphics | Six sources + assets in repo; Rive rebuild not started |
 
 Repos:
 
@@ -208,6 +208,15 @@ Rules learned the hard way:
 - **Hold interpolation has no adjustable shape.** For per-character typing, one hold key
   per character on Range To. 25 characters ≈ 10 minutes, and individual keys are what let
   you give the typing a human rhythm.
+- **Clip-rectangle reveal — the alternative to the text modifier.** If a modifier's
+  falloff can't be flattened enough, reveal text geometrically instead. Disable the
+  modifier group so the run renders at full opacity, add a rectangle in the text's
+  **Clip** section, and key its width with hold keyframes — 0, then one cell, two cells,
+  on to the full run. Cell width is the text box width divided by the character count,
+  and the font must be monospace for the cut to land on character boundaries. Because
+  clipping is geometric, each character is either fully drawn or fully cut: no strength,
+  no falloff, no partial state, and nothing the editor and runtime can disagree about.
+  Costs the same number of keyframes as the modifier approach and the same rhythm pass.
 
 ---
 
@@ -218,8 +227,7 @@ Rules learned the hard way:
 - [x] **Leading-edge fade — accepted, 2026-11-18.** The last ~6–8 characters still ramp
       toward background at runtime, more than they do in the editor. Shipped as-is: six
       seconds inside a scrolling sales section does not justify rebuilding the reveal.
-      The documented alternative is a clip-rectangle reveal in place of the text
-      modifier; it is not yet written up in detail — add it to §5 if it's ever revisited.
+      The documented alternative is the clip-rectangle reveal, written up in §5.
 - [ ] Trim Intro, Body, Glitch to real content length. All three are 24s containers;
       under a state machine the dead air becomes visible stalls between states.
 - [ ] Get Glitch out from behind `C64_1` — key it to 0% on Glitch, or restructure with Solos.
