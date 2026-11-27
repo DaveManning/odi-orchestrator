@@ -12,12 +12,13 @@ Last updated: 2026-11-27
 One landing page, three animated sections:
 
 | Section | Asset | Status |
-|---|---|---|
+| --- | --- | --- |
 | Hero | Grease Pencil (Blender), 12s splash | In progress, separate track |
 | About | Pinned 7-panel horizontal scroll, Rive finale on Panel 7 | Panels done; finale = `monitors.riv`, in progress |
 | CASE | Six case-study graphics | Not started (one handbag file in repo) |
 
 Repos:
+
 - `github.com/DaveManning/odi-orchestrator` — Webflow Cloud repo (Next.js app at `/app`).
   As of 2026-11-27 it holds only the scaffold placeholder; the Panel 7 integration code is
   not committed here yet. **Home of this document.**
@@ -212,7 +213,8 @@ Rules learned the hard way:
 
 ## 6. Open items
 
-**monitors.riv**
+### monitors.riv
+
 - [x] **Leading-edge fade — accepted, 2026-11-18.** The last ~6–8 characters still ramp
       toward background at runtime, more than they do in the editor. Shipped as-is: six
       seconds inside a scrolling sales section does not justify rebuilding the reveal.
@@ -228,7 +230,8 @@ Rules learned the hard way:
 - [ ] Reduce 2.4 MB. Downsample the bitmaps; consider out-of-band assets if the screens
       need to be swappable at runtime.
 
-**Panel 7 integration**
+### Panel 7 integration
+
 - [x] `monitors4.riv` published to Webflow CDN, 2026-11-26, byte-identical to local:
       `https://cdn.prod.website-files.com/665dc6d404f483159d229613/6b08ca4f0bef7669cb49a3c8_monitors4.riv`
 - [ ] Commit the Panel 7 integration code to this repo (embed values are in §2).
@@ -242,7 +245,8 @@ Rules learned the hard way:
       Delete after Glitch is built, not before. Costs no meaningful bytes — the whole
       scene graph is ~18 KB of a 2.4 MB file.
 
-**Six CASE graphics**
+### Six CASE graphics
+
 - [x] Set confirmed in repo, 2026-11-26 — `html/` holds exactly six files:
       truck-axle-digital-twin, aerospace-gear-am, design-system-viewer,
       handbag-version-a-absurdist, phone-dashboard, libs-analyzer.
@@ -259,13 +263,15 @@ Rules learned the hard way:
 - [ ] Final gate: all six on one page, mid-tier phone, throttled network — the exact test
       that killed the Three.js version.
 
-**Tooling**
+### Tooling
+
 - [x] `rivet` confirmed, 2026-11-27: a design-variant tool (`rivet_design_context`,
       `rivet_variants`, `rivet_status`), not a Rive server. It does not read or write `.riv`.
 - [ ] Decide whether a Rive MCP exists and is needed; until then, Rive work goes through
       the editor, Rive CLI, and the npm runtime harness (§4).
 
-**Document hygiene**
+### Document hygiene
+
 - [x] Master copy decided, 2026-11-27: `odi-orchestrator/program.md` (see §1).
 - [x] Davemanning2026 copy replaced with a pointer to this file, 2026-11-27.
 - [ ] Re-upload this file to the claude.ai project, replacing the old copy.
