@@ -45,7 +45,7 @@ Tooling: Rive editor (beta 0.9.708), Rive CLI, Webflow MCP, GSAP + ScrollTrigger
 **Narrative (three beats, one per timeline):**
 
 1. **Intro** — "In 1983, Dave bought a second-hand Commodore 64, soon followed by an
-   IBM 5170 for business and an Apple II ci for fun. The Digital Age, and its attendant
+   IBM 5170 for business and an Apple II for fun. The Digital Age, and its attendant
    Techno-Mania, had arrived." → C64 boot screen, `LOAD STAR LEAGUE BASEBALL` typed in,
    baseball bitmap loads.
 2. **Body** — "Beyond technology and hardware, Dave was swept away by the deluge of
