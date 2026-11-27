@@ -267,5 +267,5 @@ Rules learned the hard way:
 
 **Document hygiene**
 - [x] Master copy decided, 2026-11-27: `odi-orchestrator/program.md` (see §1).
-- [ ] Replace the Davemanning2026 copy with a pointer to this file.
+- [x] Davemanning2026 copy replaced with a pointer to this file, 2026-11-27.
 - [ ] Re-upload this file to the claude.ai project, replacing the old copy.
