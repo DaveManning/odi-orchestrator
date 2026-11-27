@@ -18,16 +18,22 @@ One landing page, three animated sections:
 | CASE | Six case-study graphics | Not started (one handbag file in repo) |
 
 Repos:
-- `github.com/DaveManning/odi-orchestrator` — Webflow Cloud repo (Next.js app mounted at
-  `/app`). As of 2026-11-27 it holds only the scaffold placeholder (`pages/index.js`); the
-  Panel 7 integration code is not committed here yet.
+- `github.com/DaveManning/odi-orchestrator` — Webflow Cloud repo (Next.js app at `/app`).
+  As of 2026-11-27 it holds only the scaffold placeholder; the Panel 7 integration code is
+  not committed here yet. **Home of this document.**
 - `github.com/DaveManning/Davemanning2026` — source repo for the six CASE graphics:
   original Three.js HTML in `html/`, 3D assets in `assets/`.
 
-**This document is canonical in the claude.ai project.** Copies live in both repos so
-Claude Code can read it. They drift — the Davemanning2026 copy was already one revision
-behind within the hour. Pick one repo copy as the canonical mirror, stub the other, and
-refresh it deliberately rather than editing in place (open item, §6).
+**Where this document lives (decided 2026-11-27):** the master copy is `program.md` in
+the `odi-orchestrator` repo. It is the only copy that gets edited. The claude.ai project
+holds a read-only snapshot, re-uploaded after significant changes. Davemanning2026 holds a
+one-line pointer here instead of a copy.
+
+**Keeping it current:** Dave reports changes — a decision, a finished task, a new
+measurement — in a Claude Code session in this repo. Claude Code edits, commits and pushes.
+Dave re-uploads the file to the claude.ai project after significant changes. If a
+claude.ai session produces a revision, bring it here and merge it into the master
+rather than replacing the file.
 
 Tooling: Rive editor (beta 0.9.708), Rive CLI, Webflow MCP, GSAP + ScrollTrigger,
 `@rive-app/canvas` web runtime, Blender, Figma, VS Code + Claude Code.
@@ -39,8 +45,7 @@ Tooling: Rive editor (beta 0.9.708), Rive CLI, Webflow MCP, GSAP + ScrollTrigger
 **Narrative (three beats, one per timeline):**
 
 1. **Intro** — "In 1983, Dave bought a second-hand Commodore 64, soon followed by an
-   IBM 5170 for business and an Apple II ci for fun. *[Verify before publishing: no product
-   was named "Apple II ci" — Apple IIc (1984) or Macintosh IIci (1989)?]* The Digital Age, and its attendant
+   IBM 5170 for business and an Apple II ci for fun. The Digital Age, and its attendant
    Techno-Mania, had arrived." → C64 boot screen, `LOAD STAR LEAGUE BASEBALL` typed in,
    baseball bitmap loads.
 2. **Body** — "Beyond technology and hardware, Dave was swept away by the deluge of
@@ -63,8 +68,8 @@ Tooling: Rive editor (beta 0.9.708), Rive CLI, Webflow MCP, GSAP + ScrollTrigger
   Bind row points at it. Left unbound it renders the literal word "text".
 
 **Embed values (monitors4):** artboard `Artboard` (460 × 345), animations `Intro` /
-`Body` / `Glitch` / `Timeline 1`. `State Machine 1` has zero inputs and renders a frozen
-frame — do not wire it until it is authored. Test with the named animation `Intro`.
+`Body` / `Glitch` / `Timeline 1`. `State Machine 1` is not yet authored and renders a
+frozen frame — do not wire it until it is. Test with the named animation `Intro`.
 
 **Measured motion (monitors3/4):**
 
@@ -77,31 +82,63 @@ frame — do not wire it until it is authored. Test with the named animation `In
 
 ## 3. Decisions
 
-Carried forward from the earlier decision log (D1–D6), plus new. D1 and D5 are not
-reproduced here — *[add one-line summaries or link to the earlier log]*.
+The full log, D1–D11. D1–D6 are carried over verbatim in substance from the original
+decision log; D7–D11 were decided in the November sessions.
 
-- **D2** Panel 7 scroll-scrubbed via a `progress` input 0–100, captions on scroll cues at
-  0.15 / 0.45 / 0.75. **Superseded by D7/D8.**
-- **D3** Rebuild the six CASE graphics in Rive, not Three.js. The Three.js version failed
-  on load — six WebGL scenes at once. Not up for relitigation.
-- **D4** UX and message drive the sale. Favor the lean Rive baseline; free 3D rotation is
-  a flourish, not a requirement.
-- **D6** Build pipeline is RML + Rive CLI — `.riv` authored as text, compiled, and
-  self-verified via headless screenshots.
-- **D7 (new)** monitors.riv **autoplays**; it is not scroll-scrubbed. This supersedes D2's
-  `progress` 0–100 scrub for Panel 7.
-- **D8 (new)** Because of D7, the three caption blocks must be driven by **Rive events**
-  fired from the state machine, not by scroll cues at 0.15 / 0.45 / 0.75. The animation
-  becomes the clock; the captions follow it. Otherwise fast and slow scrollers desync.
-- **D9 (new)** The three narrative beats map 1:1 onto Intro / Body / Glitch and onto the
-  three `.hs-cue` caption blocks. State machine shape: Intro → Body on completion, with
-  Glitch as a triggered interrupt. *Open: nothing yet defines what triggers Glitch. If no
-  trigger is planned, it should be Body → Glitch on completion, matching the narrative.*
-- **D10 (new)** Cost/benefit governs polish. The typing's residual leading-edge fade was
+- **D1** (2026-07-28, executed 2026-09-11) Panel size 640 × 480 (4:3) → **720 × 480 (3:2)**.
+  4:3 was too cramped for the editorial copy, Panel 6 worst. Height stayed at 480 and the
+  panels only widened, so every element's y-position stayed valid. CSS is ratio-only:
+  `.hs-panel { flex: 0 0 62vw; aspect-ratio: 3/2; max-height: 82vh }`. The GSAP script is
+  ratio-agnostic (all vw/vh) — no script change was needed.
+- **D2** (2026-07-28) — **superseded by D7 and D8.** Panel 7 was to be a Rive finale
+  *scrubbed by scroll*: extra pinned dwell distance after Panel 7 centers driving a Rive
+  timeline via a state-machine number input `progress` (0–100), with the three caption
+  blocks revealing at scroll cues [0.15, 0.45, 0.75] off the same scroll value so they
+  stayed in sync. Retained from D2: the three captions are the `.hs-cue` blocks, and the
+  pinned horizontal scroll itself still runs on GSAP/ScrollTrigger.
+- **D3** (2026-09-11) Rebuild the six CASE graphics in Rive, not Three.js. The concepts
+  were strong but the Three.js version **failed on load** — a couple would render, never
+  all six at once. WebGL/GPU weight, not a design problem. Not up for relitigation.
+- **D4** (2026-09-11) UX and the message drive the sale. "I love the 3D interactive, but
+  it's nice-to-have — it's not going to drive the sale. UX is the key." Favor the lean
+  Rive baseline that nails the message; free 3D rotation is an optional flourish.
+  **Per-graphic method:** classify (a) what is genuinely 3D — the real cost, (b) what is
+  dressing Rive does better and lighter (glow, scan lines, pulsing nodes, connector lines,
+  rings, HUD/number readouts), (c) the lean Rive baseline, (d) an optional Blender-baked
+  turntable push only if warranted. One shared visual grammar so the six read as a system.
+- **D5** (2026-09-11) Graphic #1 "Digital Twin" (truck axle). Story: "we build live digital
+  twins with real-time telemetry + OEE tracking" — the axle is the subject, the
+  instrumentation carries the message.
+  **Baseline:** one strong rendered 3/4 hero still of the axle, plus all telemetry rebuilt
+  in Rive — scan-line sweep, 9 staggered pulsing data nodes, digital-thread connector
+  lines, rotating rings, glow, HUD panels with count-up OEE numbers (94.2% / availability
+  / performance / quality).
+  **Dropped:** live mouse-rotation of the mesh. **Shelved:** Blender-baked turntable.
+  **Interaction default:** telemetry animates in on scroll-into-view, then idles with a
+  subtle live pulse, reading as "monitoring."
+- **D6** (2026-09-12/13) Build pipeline is RML + Rive CLI — `.riv` authored as text,
+  compiled, and self-verified via headless screenshots. Pilot on Graphic #1; if an effect
+  hits an RML wall, drop that one piece to lean SVG/Canvas and continue.
+- **D7** monitors.riv **autoplays**; it is not scroll-scrubbed. Supersedes D2's `progress`
+  0–100 scrub for Panel 7.
+- **D8** Because of D7, the three caption blocks are driven by **Rive events** fired from
+  the state machine, not by scroll cues. The animation becomes the clock; the captions
+  follow it. Otherwise fast and slow scrollers desync. ScrollTrigger still pins the
+  section and drives the horizontal panel scroll — only caption timing moved.
+- **D9 (revised 2026-11-27)** The three narrative beats map 1:1 onto Intro / Body / Glitch
+  and onto the three `.hs-cue` caption blocks. **The sequence is linear: Intro → Body →
+  Glitch, each transitioning on completion, holding on Glitch's closing static** until the
+  observer tears the instance down. Glitch is *not* a triggered interrupt — that phrasing
+  was an error in the first draft of this document, inferred from the timeline's name
+  rather than from the narrative, where it is simply the closing beat ("Of course, he
+  still loves the equipment, even rebuilding an old Silicon Graphics Indigo2...sort of.").
+  Consequence: the state machine needs **no inputs at all** — three states, two
+  on-completion transitions, three events.
+- **D10** Cost/benefit governs polish. The typing's residual leading-edge fade was
   accepted rather than rebuilt. A known imperfection with a documented alternative beats
   an open loop — record the trade, move on. This is D4 applied to execution, not just
   to scope.
-- **D11 (new)** Panel 7 lifecycle: an `IntersectionObserver` scoped to the `.hs-viewport`
+- **D11** Panel 7 lifecycle: an `IntersectionObserver` scoped to the `.hs-viewport`
   clip region watches the Panel 7 mount. On entry it lazily loads `@rive-app/canvas`,
   instantiates and plays; on exit it tears down and resets the three captions to hidden.
   Re-entry starts the sequence from scratch — captions and animation reset together.
@@ -185,7 +222,8 @@ Rules learned the hard way:
       under a state machine the dead air becomes visible stalls between states.
 - [ ] Get Glitch out from behind `C64_1` — key it to 0% on Glitch, or restructure with Solos.
 - [ ] Build Glitch content (Indigo2 + glitch layers + static).
-- [ ] Add state machine inputs and the three caption events.
+- [ ] Author the state machine per D9: three states, two on-completion transitions,
+      three caption events, no inputs.
 - [ ] Resolve the `ViewModel1` "text" binding — clear it or use it deliberately.
 - [ ] Reduce 2.4 MB. Downsample the bitmaps; consider out-of-band assets if the screens
       need to be swappable at runtime.
@@ -228,5 +266,6 @@ Rules learned the hard way:
       the editor, Rive CLI, and the npm runtime harness (§4).
 
 **Document hygiene**
-- [ ] Pick the canonical repo mirror of this file (odi-orchestrator or Davemanning2026)
-      and stub the other with a pointer.
+- [x] Master copy decided, 2026-11-27: `odi-orchestrator/program.md` (see §1).
+- [ ] Replace the Davemanning2026 copy with a pointer to this file.
+- [ ] Re-upload this file to the claude.ai project, replacing the old copy.
