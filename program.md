@@ -232,6 +232,11 @@ Rules learned the hard way:
       under a state machine the dead air becomes visible stalls between states.
 - [ ] Get Glitch out from behind `C64_1` — key it to 0% on Glitch, or restructure with Solos.
 - [ ] Build Glitch content (Indigo2 + glitch layers + static).
+- [ ] **Keep `Timeline 1` until Glitch is built.** Measured in monitors4: Glitch renders
+      zero change across 26s; Timeline 1 has motion at 17–20s. Timeline 1 is the original
+      monolith the three were duplicated from and the only place that content survives.
+      Delete after Glitch is built, not before. Costs no meaningful bytes — the whole
+      scene graph is ~18 KB of a 2.4 MB file.
 - [ ] Author the state machine per D9: three states, two on-completion transitions,
       three caption events, no inputs.
 - [ ] Resolve the `ViewModel1` "text" binding — clear it or use it deliberately.
@@ -247,11 +252,6 @@ Rules learned the hard way:
 - [ ] Replace the placeholder GIF.
 - [ ] Implement the D11 lifecycle: lazy-instantiate on entry, tear down on exit,
       re-instantiate on re-entry.
-- [ ] **Keep `Timeline 1` until Glitch is built.** Measured in monitors4: Glitch renders
-      zero change across 26s; Timeline 1 has motion at 17–20s. Timeline 1 is the original
-      monolith the three were duplicated from and the only place that content survives.
-      Delete after Glitch is built, not before. Costs no meaningful bytes — the whole
-      scene graph is ~18 KB of a 2.4 MB file.
 
 ### Six CASE graphics
 
@@ -273,6 +273,8 @@ Rules learned the hard way:
 
 ### Tooling
 
+- [x] Rive CLI installed and smoke-tested on the Windows build machine, 2026-11-16
+      (PowerShell installer + `rive doctor`).
 - [x] `rivet` confirmed, 2026-11-27: a design-variant tool (`rivet_design_context`,
       `rivet_variants`, `rivet_status`), not a Rive server. It does not read or write `.riv`.
 - [ ] Decide whether a Rive MCP exists and is needed; until then, Rive work goes through
@@ -282,4 +284,3 @@ Rules learned the hard way:
 
 - [x] Master copy decided, 2026-11-27: `odi-orchestrator/program.md` (see §1).
 - [x] Davemanning2026 copy replaced with a pointer to this file, 2026-11-27.
-- [ ] Re-upload this file to the claude.ai project, replacing the old copy.
