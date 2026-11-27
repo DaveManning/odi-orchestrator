@@ -3,7 +3,7 @@
 Living document. Purpose: ship the landing page, and in doing so produce a repeatable
 process for building Rive-based interactive work and porting it to Webflow.
 
-Last updated: 2026-11-18
+Last updated: 2026-11-27
 
 ---
 
@@ -17,7 +17,18 @@ One landing page, three animated sections:
 | About | Pinned 7-panel horizontal scroll, Rive finale on Panel 7 | Panels done; finale = `monitors.riv`, in progress |
 | CASE | Six case-study graphics | Not started (one handbag file in repo) |
 
-Repo: `github.com/DaveManning/Davemanning2026`
+Repos:
+- `github.com/DaveManning/odi-orchestrator` — Webflow Cloud repo (Next.js app mounted at
+  `/app`). As of 2026-11-27 it holds only the scaffold placeholder (`pages/index.js`); the
+  Panel 7 integration code is not committed here yet.
+- `github.com/DaveManning/Davemanning2026` — source repo for the six CASE graphics:
+  original Three.js HTML in `html/`, 3D assets in `assets/`.
+
+**This document is canonical in the claude.ai project.** Copies live in both repos so
+Claude Code can read it. They drift — the Davemanning2026 copy was already one revision
+behind within the hour. Pick one repo copy as the canonical mirror, stub the other, and
+refresh it deliberately rather than editing in place (open item, §6).
+
 Tooling: Rive editor (beta 0.9.708), Rive CLI, Webflow MCP, GSAP + ScrollTrigger,
 `@rive-app/canvas` web runtime, Blender, Figma, VS Code + Claude Code.
 
@@ -28,7 +39,8 @@ Tooling: Rive editor (beta 0.9.708), Rive CLI, Webflow MCP, GSAP + ScrollTrigger
 **Narrative (three beats, one per timeline):**
 
 1. **Intro** — "In 1983, Dave bought a second-hand Commodore 64, soon followed by an
-   IBM 5170 for business and an Apple II ci for fun. The Digital Age, and its attendant
+   IBM 5170 for business and an Apple II ci for fun. *[Verify before publishing: no product
+   was named "Apple II ci" — Apple IIc (1984) or Macintosh IIci (1989)?]* The Digital Age, and its attendant
    Techno-Mania, had arrived." → C64 boot screen, `LOAD STAR LEAGUE BASEBALL` typed in,
    baseball bitmap loads.
 2. **Body** — "Beyond technology and hardware, Dave was swept away by the deluge of
@@ -50,6 +62,10 @@ Tooling: Rive editor (beta 0.9.708), Rive CLI, Webflow MCP, GSAP + ScrollTrigger
 - A `ViewModel1` exists with a string property defaulting to `"text"`. The text run's
   Bind row points at it. Left unbound it renders the literal word "text".
 
+**Embed values (monitors4):** artboard `Artboard` (460 × 345), animations `Intro` /
+`Body` / `Glitch` / `Timeline 1`. `State Machine 1` has zero inputs and renders a frozen
+frame — do not wire it until it is authored. Test with the named animation `Intro`.
+
 **Measured motion (monitors3/4):**
 
 - Intro: typing 0.25s → 4.75s, screen swap at 5.0s, second swap at 6.75s
@@ -61,8 +77,11 @@ Tooling: Rive editor (beta 0.9.708), Rive CLI, Webflow MCP, GSAP + ScrollTrigger
 
 ## 3. Decisions
 
-Carried forward from the earlier decision log (D1–D6), plus new:
+Carried forward from the earlier decision log (D1–D6), plus new. D1 and D5 are not
+reproduced here — *[add one-line summaries or link to the earlier log]*.
 
+- **D2** Panel 7 scroll-scrubbed via a `progress` input 0–100, captions on scroll cues at
+  0.15 / 0.45 / 0.75. **Superseded by D7/D8.**
 - **D3** Rebuild the six CASE graphics in Rive, not Three.js. The Three.js version failed
   on load — six WebGL scenes at once. Not up for relitigation.
 - **D4** UX and message drive the sale. Favor the lean Rive baseline; free 3D rotation is
@@ -76,11 +95,21 @@ Carried forward from the earlier decision log (D1–D6), plus new:
   becomes the clock; the captions follow it. Otherwise fast and slow scrollers desync.
 - **D9 (new)** The three narrative beats map 1:1 onto Intro / Body / Glitch and onto the
   three `.hs-cue` caption blocks. State machine shape: Intro → Body on completion, with
-  Glitch as a triggered interrupt.
+  Glitch as a triggered interrupt. *Open: nothing yet defines what triggers Glitch. If no
+  trigger is planned, it should be Body → Glitch on completion, matching the narrative.*
 - **D10 (new)** Cost/benefit governs polish. The typing's residual leading-edge fade was
   accepted rather than rebuilt. A known imperfection with a documented alternative beats
   an open loop — record the trade, move on. This is D4 applied to execution, not just
   to scope.
+- **D11 (new)** Panel 7 lifecycle: an `IntersectionObserver` scoped to the `.hs-viewport`
+  clip region watches the Panel 7 mount. On entry it lazily loads `@rive-app/canvas`,
+  instantiates and plays; on exit it tears down and resets the three captions to hidden.
+  Re-entry starts the sequence from scratch — captions and animation reset together.
+  Implementation note (measured, `@rive-app/canvas` 2.34.2 in headless Chromium):
+  `pause()` freezes in place and `play()` resumes from that point, but `stop()` did not
+  rewind and `play()` afterwards did not revive the instance; `reset({animations, autoplay})`
+  produced no visible rewind either. Restart is therefore **teardown and re-instantiate**,
+  not a reset call. That also frees the canvas while offscreen, which suits the load budget.
 
 ---
 
@@ -150,7 +179,8 @@ Rules learned the hard way:
 - [x] **Leading-edge fade — accepted, 2026-11-18.** The last ~6–8 characters still ramp
       toward background at runtime, more than they do in the editor. Shipped as-is: six
       seconds inside a scrolling sales section does not justify rebuilding the reveal.
-      The clip-rectangle alternative is written up in §5 if it ever needs revisiting.
+      The documented alternative is a clip-rectangle reveal in place of the text
+      modifier; it is not yet written up in detail — add it to §5 if it's ever revisited.
 - [ ] Trim Intro, Body, Glitch to real content length. All three are 24s containers;
       under a state machine the dead air becomes visible stalls between states.
 - [ ] Get Glitch out from behind `C64_1` — key it to 0% on Glitch, or restructure with Solos.
@@ -163,12 +193,11 @@ Rules learned the hard way:
 **Panel 7 integration**
 - [x] `monitors4.riv` published to Webflow CDN, 2026-11-26, byte-identical to local:
       `https://cdn.prod.website-files.com/665dc6d404f483159d229613/6b08ca4f0bef7669cb49a3c8_monitors4.riv`
-- [ ] Embed values: artboard `Artboard` (460 × 345), animations `Intro` / `Body` /
-      `Glitch` / `Timeline 1`. `State Machine 1` has **zero inputs** and renders a frozen
-      frame — do not wire it until it is authored. Test with the named animation `Intro`.
+- [ ] Commit the Panel 7 integration code to this repo (embed values are in §2).
 - [ ] Rewire the three `.hs-cue` captions from scroll cues to Rive events.
 - [ ] Replace the placeholder GIF.
-- [ ] Lazy-instantiate on approach, pause when out of view.
+- [ ] Implement the D11 lifecycle: lazy-instantiate on entry, tear down on exit,
+      re-instantiate on re-entry.
 - [ ] **Keep `Timeline 1` until Glitch is built.** Measured in monitors4: Glitch renders
       zero change across 26s; Timeline 1 has motion at 17–20s. Timeline 1 is the original
       monolith the three were duplicated from and the only place that content survives.
@@ -176,9 +205,14 @@ Rules learned the hard way:
       scene graph is ~18 KB of a 2.4 MB file.
 
 **Six CASE graphics**
-- [ ] Confirm the set: truck-axle-digital-twin, aerospace-gear-am, design-system-viewer,
+- [x] Set confirmed in repo, 2026-11-26 — `html/` holds exactly six files:
+      truck-axle-digital-twin, aerospace-gear-am, design-system-viewer,
       handbag-version-a-absurdist, phone-dashboard, libs-analyzer.
-- [ ] Archive `handbag-version-b-quiet-luxury` out of the active path.
+- [x] `handbag-version-b-quiet-luxury` removed from the active path.
+- [ ] No `.riv` or RML in the repo yet — the Rive work on the six has not started.
+- [ ] Axle assets are in place (`atlasTruck-Truck005.gltf` + `.bin`, baseColor, metallicRoughness,
+      normal) so the Digital Twin hero still is a Blender render away. Still missing: the real
+      OEE figures, HUD labels, and the case-study name/client.
 - [ ] Four-part read per graphic: what is genuinely 3D / what Rive does better / the lean
       baseline / optional push.
 - [ ] Pilot #1 (Digital Twin) in RML with acceptance gates: compiles with `--verify`,
@@ -187,6 +221,12 @@ Rules learned the hard way:
 - [ ] Final gate: all six on one page, mid-tier phone, throttled network — the exact test
       that killed the Three.js version.
 
-**Tooling to confirm**
-- [ ] The MCP installed locally as `rivet` is a design-variant tool, not a Rive server.
-      Confirm what "Rive MCP" refers to before the plan depends on it.
+**Tooling**
+- [x] `rivet` confirmed, 2026-11-27: a design-variant tool (`rivet_design_context`,
+      `rivet_variants`, `rivet_status`), not a Rive server. It does not read or write `.riv`.
+- [ ] Decide whether a Rive MCP exists and is needed; until then, Rive work goes through
+      the editor, Rive CLI, and the npm runtime harness (§4).
+
+**Document hygiene**
+- [ ] Pick the canonical repo mirror of this file (odi-orchestrator or Davemanning2026)
+      and stub the other with a pointer.
