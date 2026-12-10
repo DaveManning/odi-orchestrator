@@ -318,9 +318,9 @@ Rules learned the hard way:
       and the panel script sits in an Embed element in ABOUT — `.hs-viewport`,
       `.hs-track`, `.hs-panel`, `.hs-cue`, `.hs-rive`, `ScrollTrigger.create`. The
       `overflow-x: auto` drag scroller in the page footer is older code still present.
-- [ ] **Remove the Three.js r128 loader** from Site settings → Custom code → Head. Nothing
-      on `/` references `THREE`, and there is no canvas, WebGL or `.gltf` on the page;
-      it is dead weight on every page view, `/squeeze` included.
+- [x] **Three.js r128 loader removed** from Site settings → Custom code → Head, and the
+      site published with the 27 Nov Designer edits, 2026-12-10. Verified on the live
+      site: no `three.min.js` on `/` or `/squeeze`; the panel scroll is still present.
 - [ ] Retire the leftover drag-scroller handler and the `.case_card` "reveal 3D" CSS in
       the Home page footer, once checked against the live layout.
 - [ ] Keep the Panel 7 integration source in this repo (embed values are in §2). The
