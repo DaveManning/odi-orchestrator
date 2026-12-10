@@ -344,9 +344,9 @@ Rules learned the hard way:
       `cueBody` / `cueGlitch` and reveals the matching `.hs-cue`; scroll cues are gone.
 - [x] Placeholder GIF replaced — the mount now holds a `C64_1.png` poster, swapped for
       the Rive canvas on load.
-- [ ] **Paste the updated embed into Webflow and publish.** `webflow/about-embed.html`
-      (2026-12-10) fixes four things on the live site, tested in headless Edge against a
-      copy of the live page:
+- [x] **Updated embed live, 2026-12-10.** Pasted and published; verified on the live
+      site in headless Edge (enter → canvas + Intro caption; exit → teardown, poster back;
+      re-enter → fresh instance). `webflow/about-embed.html` fixed four things:
       - **Captions were invisible** — they appeared only on Rive events, and monitors4
         has none. Now, with no state machine set, the Intro caption shows when Panel 7
         starts playing.
