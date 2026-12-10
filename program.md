@@ -3,7 +3,7 @@
 Living document. Purpose: ship the landing page, and in doing so produce a repeatable
 process for building Rive-based interactive work and porting it to Webflow.
 
-Last updated: 2026-11-27
+Last updated: 2026-12-10
 
 ---
 
@@ -55,7 +55,8 @@ Tooling: Rive editor (beta 0.9.708), Rive CLI, Webflow MCP, GSAP + ScrollTrigger
    retro splash screens (Star League Baseball, MS Project for Windows, CompuServe,
    Visual Basic, and others).
 3. **Glitch** — "Of course, he still loves the equipment, even rebuilding an old Silicon
-   Graphics Indigo2...sort of." → Indigo2 bitmap with glitch graphics, ending in static.
+   Graphics Indigo2...sort of." → the Indigo2 System Maintenance Menu, a sequence of failed attempts to boot,
+   ending on an empty frame. See the beat sheet below.
 
 **Glitch — beat sheet (decided 2026-11-27).** The source image is not an Indigo2
 desktop; it is the **System Maintenance Menu**, the screen the machine shows when it
@@ -279,21 +280,23 @@ Rules learned the hard way:
       The documented alternative is the clip-rectangle reveal, written up in §5.
 - [ ] Trim Intro, Body, Glitch to real content length. All three are 24s containers;
       under a state machine the dead air becomes visible stalls between states.
-- [ ] **Glitch, step 1: draw order.** The glitch layers sit at the bottom of the
-      Hierarchy, behind everything; they need to be above `indigo2_1`. Do this before
-      animating a single beat — animating what you cannot see is what cost a week on
-      the Intro typing.
-- [ ] **Glitch, step 2:** draw the cursor, selection highlight and diagnostics panel
-      (§2 beat sheet).
-- [ ] **Glitch, step 3:** block out all six beats with rough timing, export, run the
+- [ ] **Glitch, step 1: restructure under a Solo.** Create a Solo holding the screen
+      states — menu (`indigo2_1`), black field, panic (`thinSpots`, `thinSlabs`,
+      `static`, `fullSpirals`, `alert_4`), diagnostics panel. This sets draw order
+      within the group and removes the ten-plus hand-placed opacity keys five loose
+      objects would need on Intro and Body. Place the Solo above the Intro and Body
+      imagery — the Solo orders its own children, not its position among everything else.
+- [ ] **Glitch, step 2: re-verify Intro and Body after the restructure.** Moving
+      `indigo2_1` and the glitch layers changes one shared scene graph. Export and play
+      all four timelines before building on top — unverified hierarchy surgery is how
+      Glitch ended up behind `C64_1`.
+- [ ] **Glitch, step 3:** draw the cursor and selection highlight *above* the Solo, and
+      the diagnostics panel *inside* it as one more state (§2 beat sheet).
+- [ ] **Glitch, step 4:** block out all six beats with rough timing, export, run the
       verification loop (§4).
-- [ ] **Glitch, step 4:** refine rhythm. Beats 3 and 5 carry the comedy and are pure
+- [ ] **Glitch, step 5:** refine rhythm. Beats 3 and 5 carry the comedy and are pure
       timing — expect iteration.
-- [ ] **Glitch, step 5:** trim to real length, 8–10s.
-- [ ] **Restructure the Glitch elements under a Solo before building.** Five new objects
-      on a scene graph shared by four timelines means ten-plus hand-placed opacity keys
-      on Intro and Body to hide them. A Solo makes switching screens one property.
-      Doing it now costs an hour; doing it after hand-keying costs the rebuild.
+- [ ] **Glitch, step 6:** trim to real length, 8–10s.
 - [ ] **Keep `Timeline 1` until Glitch is built.** Measured in monitors4: Glitch renders
       zero change across 26s; Timeline 1 has motion at 17–20s. Timeline 1 is the original
       monolith the three were duplicated from and the only place that content survives.
@@ -309,7 +312,14 @@ Rules learned the hard way:
 
 - [x] `monitors4.riv` published to Webflow CDN, 2026-11-26, byte-identical to local:
       `https://cdn.prod.website-files.com/665dc6d404f483159d229613/6b08ca4f0bef7669cb49a3c8_monitors4.riv`
-- [ ] Commit the Panel 7 integration code to this repo (embed values are in §2).
+- [ ] **Reconcile the live site with this document.** As of 2026-12-08 the site's custom
+      code contains no GSAP or ScrollTrigger; the ABOUT section is an `overflow-x: auto`
+      drag scroller. Three.js r128 is still loaded site-wide from cdnjs despite D3.
+      Determine whether the GSAP implementation lives in an Embed element, and remove
+      the Three.js loader once the CASE embeds are gone.
+- [ ] Keep the Panel 7 integration source in this repo (embed values are in §2). The
+      running copy goes into Webflow custom code: the Next.js app serves `/app`, not `/`,
+      so code here does not execute on the landing page.
 - [ ] Rewire the three `.hs-cue` captions from scroll cues to Rive events.
 - [ ] Replace the placeholder GIF.
 - [ ] Implement the D11 lifecycle: lazy-instantiate on entry, tear down on exit,
@@ -339,6 +349,8 @@ Rules learned the hard way:
       (PowerShell installer + `rive doctor`).
 - [x] `rivet` confirmed, 2026-11-27: a design-variant tool (`rivet_design_context`,
       `rivet_variants`, `rivet_status`), not a Rive server. It does not read or write `.riv`.
+- [ ] **Commit the §4 verification harness to this repo** — before the Panel 7
+      integration code, so it is ready when the first Glitch export lands.
 - [ ] Decide whether a Rive MCP exists and is needed; until then, Rive work goes through
       the editor, Rive CLI, and the npm runtime harness (§4).
 
