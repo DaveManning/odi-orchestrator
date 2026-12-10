@@ -1,0 +1,413 @@
+<!--
+  SNAPSHOT of the live ABOUT section Embed on davemanning.com (/), taken 2026-12-10
+  from the published page. Webflow is the running copy; this file is the source of
+  record. To change it: edit here, paste into the ABOUT Embed in the Designer,
+  publish, then re-snapshot. See program.md §6, Panel 7 integration.
+-->
+<!--
+  ============================================================
+  ABOUT — Horizontal Coverflow (Webflow Custom Code Embed)
+  Ported from the my-webflow-app GSAP prototype (pages/index.js).
+  Pin + scrub coverflow over 7 panels, per-panel background parallax.
+  Panel 7's Rive animation autoplays on approach (its own clock, not
+  scroll); captions are revealed by Rive Events once the state machine
+  has them authored.
+  ============================================================
+-->
+<style>
+  /* .hs-about-root is applied at runtime (classList.add) to the *existing*
+     Designer "ABOUT" section, found by walking up from .hs-viewport — this
+     embed never relies on a custom DOM id on that element (a prior attempt
+     using set_dom_id collided with Webflow's own Designer-preview internals).
+     overflow/cursor here override a site-wide rule (section[class*="ABOUT"])
+     left over from the old drag-scroll implementation, which would otherwise
+     clip or fight the pin mechanism below. */
+  .hs-about-root {
+    --hs-unit: 78vh;
+    --hs-panel-w: 62vw;
+    height: calc(100vh + 6.2 * var(--hs-unit));
+    position: relative;
+    overflow: visible !important;
+    cursor: auto !important;
+  }
+  .hs-about-root.hs-reduced {
+    height: auto;
+  }
+  .hs-viewport {
+    height: 100vh;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+  }
+  .hs-track {
+    display: flex;
+    align-items: center;
+    gap: 2vw;
+    will-change: transform;
+    padding-inline: calc((100vw - var(--hs-panel-w)) / 2);
+  }
+  .hs-panel {
+    flex: 0 0 var(--hs-panel-w);
+    aspect-ratio: 3 / 2;
+    max-height: 82vh;
+    position: relative;
+    overflow: hidden;
+    border-radius: 6px;
+    container-type: inline-size;
+    font-family: 'Red Hat Display', system-ui, sans-serif;
+    transform-origin: center center;
+  }
+  .hs-panel img {
+    pointer-events: none;
+    user-select: none;
+  }
+  .hs-par {
+    overflow: hidden;
+  }
+  .hs-par img {
+    will-change: transform;
+  }
+
+  /* Reduced motion: unpin, stack, show everything. */
+  .hs-reduced .hs-viewport {
+    height: auto;
+    overflow: visible;
+  }
+  .hs-reduced .hs-track {
+    flex-direction: column;
+    gap: 4vh;
+    transform: none !important;
+    padding-inline: 0;
+    align-items: center;
+  }
+  .hs-reduced .hs-panel {
+    flex: 0 0 auto;
+    width: min(92vw, 900px);
+    transform: none !important;
+    opacity: 1 !important;
+  }
+</style>
+
+<div class="hs-viewport" id="hs-about-viewport">
+    <div class="hs-track" id="hs-about-track">
+
+<div class="hs-panel" style="background:#6494aa;">
+    <div class="hs-par" style="position:absolute;left:63.0556%;top:0%;width:36.9444%;height:100%;border-radius:0.8333cqw;">
+      <img src="https://cdn.prod.website-files.com/665dc6d404f483159d229613/67731117e163eba2120ebb01_blue%20note%20art%203.jpg" alt="Dave Manning" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;">
+    </div>
+    <div style="position:absolute;left:62.9167%;top:0%;width:0.2778%;height:100%;background:#d6cf98;"></div>
+    <div style="position:absolute;left:0%;top:68.5417%;width:63.0556%;height:0.4167%;background:#d6cf98;"></div>
+    <div style="position:absolute;left:48.75%;top:5%;width:11.1111%;height:16.6667%;border-radius:0.8333cqw;overflow:hidden;">
+      <img src="https://cdn.prod.website-files.com/665dc6d404f483159d229613/66c7fe8a802afbb2acf19810_DM-icon-color-small.jpg" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;">
+    </div>
+    <p class="hs-anim" style="position:absolute;top:52.9167%;width:51.8056%;margin:0;font-size:6.6667cqw;line-height:1.1;font-weight:800;color:#565264;text-align:right;right:40.1389%;">
+      Who is this guy?
+    </p>
+    <p class="hs-anim" style="position:absolute;top:69.1667%;width:55.8333%;margin:0;font-size:7.7778cqw;line-height:1.1;font-weight:900;color:#f52f57;text-align:right;font-style:italic;right:40.1389%;">
+      Let&rsquo;s Find Out!
+    </p></div>
+
+<div class="hs-panel" style="background:#565264;">
+    <div style="position:absolute;left:5%;top:6.25%;width:11.1111%;height:26.6667%;">
+      <img src="https://cdn.prod.website-files.com/665dc6d404f483159d229613/66e0eb0a849008d9f4bd1a50_Joseph_Eichler%2C_1958.jpg" alt="Joseph Eichler" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;">
+    </div>
+    <div class="hs-par" style="position:absolute;left:-0.1389%;top:36.25%;width:100.1389%;height:44.375%;">
+      <img src="https://cdn.prod.website-files.com/665dc6d404f483159d229613/66e0eb6926b41a4ed9e43ce8_eichler.jpg" alt="An Eichler home" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;">
+    </div>
+    <p class="hs-anim" style="position:absolute;top:4.1667%;width:58.8889%;margin:0;font-size:4.4444cqw;line-height:1;font-weight:800;color:#f52f57;text-align:left;left:18.8889%;">
+      A Brief Preface on Housing
+    </p>
+    <p class="hs-anim" style="position:absolute;top:13.3333%;width:78.0556%;margin:0;font-size:2.2222cqw;line-height:1.125;font-weight:600;color:#fff;text-align:left;left:18.8889%;">
+      Between 1949 and 1966 Joseph Eichler built more than 11,000 homes in Northern California.
+    </p>
+    <p class="hs-anim" style="position:absolute;top:22.2917%;width:77.0833%;margin:0;font-size:2.2222cqw;line-height:1.125;font-weight:600;color:#fff;text-align:left;left:18.8889%;">
+      <span style="color:#2abaf1;">&ldquo;Eichlers&rdquo;</span>
+      feature glass walls, flat or low-sloping A-framed roofs, Spartan facades with clean geometric lines, and open floor plans in a style indebted to Frank Lloyd Wright and Ludwig Mies Van der Rohe.
+    </p>
+    <p class="hs-anim" style="position:absolute;top:82.2917%;width:78.0556%;margin:0;font-size:2.2222cqw;line-height:1.125;font-weight:600;color:#fff;text-align:left;left:18.8889%;">
+      <span style="color:#2abaf1;">Dave Manning</span>
+      grew up in a succession of Eichlers, from preschool through High School graduation, from Palo Alto down to Cupertino; just a working-class kid in the tidy world of Bauhaus-inspired, suburban California tract homes.
+    </p></div>
+
+<div class="hs-panel" style="background:#6494aa;">
+    <div class="hs-par" style="position:absolute;left:2.5%;top:9.375%;width:41.8056%;height:78.75%;">
+      <img src="https://cdn.prod.website-files.com/665dc6d404f483159d229613/66e0eb0bbaa4d7ab621f0d94_schwinn.jpg" alt="1963 Schwinn Sting-Ray advertisement" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;">
+    </div>
+    <p class="hs-anim" style="position:absolute;top:9.375%;width:51.9444%;margin:0;font-size:3.3333cqw;line-height:1.0833;font-weight:800;color:#f52f57;text-align:left;left:46.3889%;">
+      <span style="color:#fff;">He began working at 12, delivering the </span>Cupertino Courier<span style="color:#fff;"> with his cherished treasure, a flame-orange metal-flake</span> Schwinn Stingray
+    </p>
+    <div class="hs-anim" style="position:absolute;top:43.125%;width:47.9167%;margin:0;font-size:2.5cqw;line-height:1.1111;font-weight:600;color:#000;text-align:left;left:46.3889%;">
+      <p style="margin:0;">&hellip;then went on to such jobs as</p>
+      <p style="margin:0;color:#fff;">apricot picker,</p>
+      <p style="margin:0;color:#fff;">construction worker,</p>
+      <p style="margin:0;color:#fff;">bike messenger,</p>
+      <p style="margin:0;color:#fff;">night watchman,</p>
+      <p style="margin:0;color:#fff;">waiter, and</p>
+      <p style="margin:0;color:#fff;">door-to-door salesman;</p>
+      <p style="margin:0;">&nbsp;</p>
+      <p style="margin:0;">He counted inventory for F.A.O. Schwarz,</p>
+      <p style="margin:0;">passed out flyers for Wilkes Bashford,</p>
+      <p style="margin:0;">and stocked K-Mart and Macy&rsquo;s shelves</p>
+    </div></div>
+
+<div class="hs-panel" style="background:#d6cf98;">
+    <div class="hs-par" style="position:absolute;left:50%;top:0;transform:translateX(-50%);width:93.0556%;height:100%;opacity:0.2;border-radius:0.8333cqw;">
+      <img src="https://cdn.prod.website-files.com/665dc6d404f483159d229613/66e0eb0a17bd3a5104450742_rockwell.jpg" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;">
+    </div>
+    <p class="hs-anim" style="position:absolute;top:21.6667%;width:88.75%;margin:0;font-size:3.3333cqw;line-height:1.0833;font-weight:800;color:#000;text-align:center;left:50%;transform:translateX(-50%);">
+      His interest in cartooning led him to enroll in the Famous Artists correspondence school, with courses designed by Norman Rockwell, Dong Kingman, and Bernard Fuchs, among others.
+    </p>
+    <p class="hs-anim" style="position:absolute;top:48.125%;width:93.0556%;margin:0;font-size:3.3333cqw;line-height:1.0833;font-weight:800;color:#000;text-align:center;left:50%;transform:translateX(-50%);">
+      By 16, he sold a few pages to the popular underground comix of the day, appearing alongside masters &ndash; Robert Williams, Victor Muscoso, and Art Spiegelman.
+    </p>
+    <p class="hs-anim" style="position:absolute;top:69.7917%;width:89.0278%;margin:0;font-size:3.8889cqw;line-height:1.0714;font-weight:800;color:#f52f57;text-align:center;left:50%;transform:translateX(-50%);">
+      But while Dave enjoyed seeing his work in print, most editors were less enthused; He never achieved what we refer to nowadays as Product/Market Fit.
+    </p></div>
+
+<div class="hs-panel" style="background:#565264;">
+    <div class="hs-par" style="position:absolute;left:0%;top:-16.25%;width:100%;height:124.5833%;opacity:0.5;border-radius:0.8333cqw;">
+      <img src="https://cdn.prod.website-files.com/665dc6d404f483159d229613/66e0eb0b0817cf9af6fc62be_New-York-Times-1942-presses-halftone.jpg" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;">
+    </div>
+    <p class="hs-anim" style="position:absolute;top:20.8333%;width:95.8333%;margin:0;font-size:3.8889cqw;line-height:1.0714;font-weight:800;color:#d6cf98;text-align:left;left:2.2222%;">
+      Drawn to the operational side of the printing game, Dave liked hanging out with the pressmen and other technicians, first at the Courier, then the San Jose Mercury and San Mateo Times
+    </p>
+    <p class="hs-anim" style="position:absolute;top:63.3333%;width:90.9722%;margin:0;font-size:3.3333cqw;line-height:1;font-weight:800;color:#fff;text-align:left;left:2.2222%;">
+      He taught himself mechanical prep, layout, film-stripping, plate making, and operating the mighty, now extinct Stat Camera.
+    </p>
+    <p class="hs-anim" style="position:absolute;top:81.875%;width:87.2222%;margin:0;font-size:2.7778cqw;line-height:1;font-weight:600;color:#fff;text-align:left;left:2.2222%;">
+      Struck by the creativity throughout the working world, he came to see every person, bound by social circumstances but free in their thinking, as the origin of all enterprise.
+    </p></div>
+
+<div class="hs-panel" style="background:#d6cf98;">
+    <div class="hs-par" style="position:absolute;left:2.7778%;top:33.75%;width:53.6111%;height:61.0417%;border-radius:0.8333cqw;">
+      <img src="https://cdn.prod.website-files.com/665dc6d404f483159d229613/69b989ae1d13f5434956097b_masonSt.jpg" alt="Mason Street, San Francisco" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;">
+    </div>
+    <div style="position:absolute;left:40.4167%;top:17.0833%;width:26.5278%;height:41.0417%;">
+      <img src="https://cdn.prod.website-files.com/665dc6d404f483159d229613/69b989ae4d80c33cd93e1808_NativeSons.png" alt="Native Sons of the Golden West" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;">
+    </div>
+    <p class="hs-anim" style="position:absolute;top:2.9167%;width:50.2778%;margin:0;font-size:2.7778cqw;line-height:1;font-weight:800;color:#000;text-align:left;left:2.7778%;">
+      Later, with a couple of partners, Dave founded and ran a design/advertising agency located in the historic <span style="color:#f52f57;">Native Sons of the Golden West</span> building at Mason and Geary in downtown San&nbsp;Francisco.
+    </p>
+    <p class="hs-anim" style="position:absolute;top:3.125%;width:39.0278%;margin:0;font-size:2.7778cqw;line-height:1;font-weight:800;color:#fff;text-align:right;right:2.6389%;">
+      During these years, he learned from legends:
+    </p>
+    <p class="hs-anim" style="position:absolute;top:13.75%;width:29.4444%;margin:0;font-size:2.5cqw;line-height:1.1111;font-weight:600;color:#f52f57;text-align:right;right:2.6389%;">
+      Ed Thrasher, art director at Warner Records, advertising genius Hal Riney, and illustration greats Barbara Bradley, Howard Brodie, Charles Pyle, and Al Parker.
+    </p>
+    <p class="hs-anim" style="position:absolute;top:45.2083%;width:32.6389%;margin:0;font-size:2.7778cqw;line-height:1;font-weight:800;color:#fff;text-align:right;right:2.6389%;">
+      With clients including:
+    </p>
+    <div class="hs-anim" style="position:absolute;top:51.4583%;width:34.7222%;margin:0;font-size:2.5cqw;line-height:1.1111;font-weight:600;color:#f52f57;text-align:right;right:2.6389%;">
+      <p style="margin:0;">Harcourt Brace Jovanovich, Young &amp; Rubicam, IBM,</p>
+      <p style="margin:0;">Chevron Chemical,</p>
+      <p style="margin:0;">University of San Francisco, and Peppermill Casino</p>
+    </div>
+    <p class="hs-anim" style="position:absolute;top:74.7917%;width:41.8056%;margin:0;font-size:2.5cqw;line-height:1.1111;font-weight:600;color:#000;text-align:right;right:2.6389%;">
+      Dave mastered workflows and priorities across a wide expanse of industries, and what it takes to deliver real results to diverse stakeholders.
+    </p></div>
+
+<div class="hs-panel" style="background:#6494aa;">
+    <div id="hs-rive-mount" style="position:absolute;left:18.0556%;top:3.9583%;width:63.8889%;height:71.875%;border-radius:1.6667cqw;overflow:hidden;z-index:2;">
+      <img src="https://cdn.prod.website-files.com/665dc6d404f483159d229613/69d2c02e24356917abf8b116_C64_1.png" alt="A Commodore 64 boot screen" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;">
+    </div>
+    <div class="hs-cue" style="position:absolute;top:77.9167%;width:96.8056%;margin:0;font-size:2.7778cqw;line-height:1;font-weight:800;color:#fff;text-align:center;z-index:1;left:50%;transform:translateX(-50%);">
+      <p style="margin:0;">In 1983, Dave bought a second-hand Commodore 64, soon followed by an IBM 5170 for business and an Apple II ci for fun.</p>
+      <p style="margin:1.1111cqw 0 0;font-size:3.3333cqw;color:#f52f57;">The Digital Age, and its attendant Techno-Mania, had arrived.</p>
+    </div>
+    <p class="hs-cue" style="position:absolute;top:77.7083%;width:95%;margin:0;font-size:2.7778cqw;line-height:1.1;font-weight:800;color:#fff;text-align:center;z-index:1;left:50%;transform:translateX(-50%);">
+      Beyond technology and hardware, Dave was swept away by the deluge of learning and productivity tools available to so many for the first time in history. He plunged into this wealth of intellectual capital in a quest to create value and foster positive impacts.
+    </p>
+    <p class="hs-cue" style="position:absolute;top:81.3542%;width:86.8056%;margin:0;font-size:3.3333cqw;line-height:1;font-weight:800;color:#f52f57;text-align:center;z-index:1;left:50%;transform:translateX(-50%);">
+      Of course, he still loves the equipment, even rebuilding an old Silicon Graphics Indigo2...sort of.
+    </p></div>
+
+    </div>
+  </div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.15.0/ScrollTrigger.min.js"></script>
+<script>
+(function () {
+  // Panel-space constants (Figma frame is 720x480 per the current resize).
+  var DWELL = 1.2;
+  var PARALLAX = 3;
+
+  // monitors4.riv: State Machine 1 has no inputs/states yet (frozen frame),
+  // so this builds against the Intro animation directly — proves CDN fetch,
+  // CORS, artboard resolution, 4:3 sizing, lazy instantiation and pause-on-
+  // exit. Swap in stateMachine once events are authored; the three caption
+  // reveals below listen for Rive Events named cueIntro / cueBody / cueGlitch.
+  var RIVE = {
+    src: 'https://cdn.prod.website-files.com/665dc6d404f483159d229613/6b08ca4f0bef7669cb49a3c8_monitors4.riv',
+    artboard: 'Artboard',
+    animations: ['Intro'],
+    stateMachine: null, // 'State Machine 1', once it has events authored
+    runtime: 'https://unpkg.com/@rive-app/canvas@2/rive.js',
+  };
+  var CUE_EVENTS = ['cueIntro', 'cueBody', 'cueGlitch'];
+
+  function r(n) { return Math.round(n * 1e4) / 1e4; }
+
+  function init() {
+    var viewport = document.getElementById('hs-about-viewport');
+    var track = document.getElementById('hs-about-track');
+    var section = viewport ? viewport.closest('section') : null;
+    if (!section || !viewport || !track || !window.gsap) return;
+    section.classList.add('hs-about-root');
+
+    var gsap = window.gsap;
+    var panels = gsap.utils.toArray('.hs-panel', track);
+    var cues = gsap.utils.toArray('.hs-cue', track);
+    var layers = panels.map(function (p) { return gsap.utils.toArray('.hs-par img', p); });
+    var TOTAL = panels.length - 1 + DWELL;
+
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      section.classList.add('hs-reduced');
+      section.classList.add('hs-about-root');
+      gsap.set('.hs-anim', { opacity: 1, y: 0 });
+      var CUES_PARK = [144, 266, 398];
+      cues.forEach(function (cue, i) {
+        gsap.set(cue, { opacity: 1, y: 0, top: r((CUES_PARK[i % CUES_PARK.length] / 480) * 100) + '%' });
+      });
+      return;
+    }
+
+    gsap.registerPlugin(ScrollTrigger);
+
+    // --- Rive: plays on its own clock, independent of scroll. Instantiated
+    // lazily when panel 7 approaches the viewport, paused whenever it leaves. ---
+    var riveInstance = null;
+    var riveLoading = false;
+    var mount = document.getElementById('hs-rive-mount');
+
+    function revealCue(i) {
+      var cue = cues[i];
+      if (!cue) return;
+      gsap.fromTo(cue, { opacity: 0, y: '1.5cqw' }, { opacity: 1, y: 0, duration: 0.5, ease: 'power3.out' });
+    }
+
+    function handleRiveEvent(e) {
+      var name = e && e.data && e.data.name;
+      var idx = CUE_EVENTS.indexOf(name);
+      if (idx !== -1) revealCue(idx);
+    }
+
+    function resetCues() {
+      gsap.set(cues, { opacity: 0 });
+    }
+
+    function ensureRive() {
+      if (riveInstance || riveLoading || !RIVE.src || !mount) return;
+      riveLoading = true;
+      var start = function () {
+        var canvas = document.createElement('canvas');
+        canvas.style.width = '100%';
+        canvas.style.height = '100%';
+        canvas.style.display = 'block';
+        mount.replaceChildren(canvas);
+        riveInstance = new window.rive.Rive({
+          canvas: canvas,
+          src: RIVE.src,
+          artboard: RIVE.artboard,
+          animations: RIVE.stateMachine ? undefined : RIVE.animations,
+          stateMachines: RIVE.stateMachine || undefined,
+          autoplay: true,
+          onLoad: function () {
+            riveInstance.resizeDrawingSurfaceToCanvas();
+          },
+        });
+        riveInstance.on(window.rive.EventType.RiveEvent, handleRiveEvent);
+      };
+      if (window.rive) {
+        start();
+      } else {
+        var tag = document.createElement('script');
+        tag.src = RIVE.runtime;
+        tag.onload = start;
+        document.body.appendChild(tag);
+      }
+    }
+
+    if (mount && RIVE.src && 'IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            ensureRive();
+            if (riveInstance) riveInstance.play();
+          } else {
+            if (riveInstance) riveInstance.pause();
+            resetCues();
+          }
+        });
+      }, { root: viewport, threshold: 0.6 });
+      io.observe(mount);
+    }
+
+    function centerOffset(i) {
+      var p = panels[i];
+      return p.offsetLeft + p.offsetWidth / 2 - viewport.clientWidth / 2;
+    }
+
+    var revealed = {};
+
+    function render(progress) {
+      var raw = progress * TOTAL;
+      var idx = Math.min(raw, panels.length - 1);
+      var lo = Math.floor(idx);
+      var hi = Math.min(lo + 1, panels.length - 1);
+      var x = gsap.utils.interpolate(centerOffset(lo), centerOffset(hi), idx - lo);
+      gsap.set(track, { x: -x });
+
+      panels.forEach(function (panel, i) {
+        var offset = i - idx;
+        var d = Math.min(Math.abs(offset), 1);
+        gsap.set(panel, {
+          scale: 1.06 - 0.16 * d,
+          opacity: 1 - 0.5 * d,
+          zIndex: 100 - Math.round(d * 100),
+        });
+        var drift = -gsap.utils.clamp(-1.5, 1.5, offset) * PARALLAX;
+        layers[i].forEach(function (img) { gsap.set(img, { xPercent: drift }); });
+      });
+
+      var active = Math.round(idx);
+      if (!revealed[active]) {
+        revealed[active] = true;
+        var els = panels[active].querySelectorAll('.hs-anim');
+        if (els.length) gsap.from(els, { opacity: 0, y: '1.5cqw', duration: 0.55, stagger: 0.14, ease: 'power2.out' });
+      }
+    }
+
+    gsap.set(cues, { opacity: 0 });
+    gsap.set(layers.flat ? layers.flat() : [].concat.apply([], layers), { scale: 1.1 });
+
+    var st = ScrollTrigger.create({
+      trigger: section,
+      start: 'top top',
+      end: function () { return '+=' + (section.offsetHeight - window.innerHeight); },
+      pin: viewport,
+      pinSpacing: false,
+      scrub: 0.6,
+      invalidateOnRefresh: true,
+      onUpdate: function (self) { render(self.progress); },
+      onRefresh: function (self) { render(self.progress); },
+      snap: {
+        snapTo: function (value) {
+          var raw = value * TOTAL;
+          return raw >= panels.length - 1 ? value : Math.round(raw) / TOTAL;
+        },
+        duration: { min: 0.15, max: 0.4 },
+        delay: 0.06,
+        ease: 'power1.inOut',
+      },
+    });
+
+    render(0);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+</script>

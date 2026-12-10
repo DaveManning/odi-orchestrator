@@ -118,12 +118,19 @@ version is simpler and is the default.
 `Body` / `Glitch` / `Timeline 1`. `State Machine 1` is not yet authored and renders a
 frozen frame — do not wire it until it is. Test with the named animation `Intro`.
 
-**Measured motion (monitors3/4):**
+**Measured motion (monitors4, `tools/rive-verify`, 2026-12-10)** — each animation
+played alone from design-time values, sampled every 1/30 s, any changed pixel counted:
 
-- Intro: typing 0.25s → 4.75s, screen swap at 5.0s, second swap at 6.75s
-- Body: ~3s → 20s
-- Glitch: no visible change (playing behind `C64_1`)
-- Timeline 1: ~15s → 23s
+- Intro: typing 0.23s → 4.77s, then screen swaps every ~0.5s to 6.43s; one cut at 8.23s
+- Body: static 0 → 8.2s, then a splash cut every ~0.53s, 8.23s → 21.07s (25 cuts).
+  Supersedes the earlier "~3s → 20s".
+- Glitch: no change at all across 25s (playing behind `C64_1`)
+- Timeline 1: 17.13s → 20.60s, one continuous run
+- **Body, played alone, looks wrong:** the splash screens show only in a strip across the
+  top, with the baseball screen below and ghosted `LOAD STAR LEAGUE` text over its
+  scoreboard (snapshot at 9s and 14s). This is the shared-scene-graph gotcha (§5):
+  Body does not key what Intro leaves on screen. Under the state machine it may look
+  different, so recheck once the state machine exists.
 
 ---
 
@@ -303,7 +310,9 @@ Rules learned the hard way:
       Delete after Glitch is built, not before. Costs no meaningful bytes — the whole
       scene graph is ~18 KB of a 2.4 MB file.
 - [ ] Author the state machine per D9: three states, two on-completion transitions,
-      three caption events, no inputs.
+      three caption events, no inputs. The events must be named exactly **`cueIntro`,
+      `cueBody`, `cueGlitch`** — the live embed listens for those names. Check with
+      `node verify.mjs <file> --expect-events cueIntro,cueBody,cueGlitch`.
 - [ ] Resolve the `ViewModel1` "text" binding — clear it or use it deliberately.
 - [ ] Reduce 2.4 MB. Downsample the bitmaps; consider out-of-band assets if the screens
       need to be swappable at runtime.
@@ -323,13 +332,25 @@ Rules learned the hard way:
       site: no `three.min.js` on `/` or `/squeeze`; the panel scroll is still present.
 - [ ] Retire the leftover drag-scroller handler and the `.case_card` "reveal 3D" CSS in
       the Home page footer, once checked against the live layout.
-- [ ] Keep the Panel 7 integration source in this repo (embed values are in §2). The
-      running copy goes into Webflow custom code: the Next.js app serves `/app`, not `/`,
-      so code here does not execute on the landing page.
-- [ ] Rewire the three `.hs-cue` captions from scroll cues to Rive events.
-- [ ] Replace the placeholder GIF.
-- [ ] Implement the D11 lifecycle: lazy-instantiate on entry, tear down on exit,
-      re-instantiate on re-entry.
+- [x] **Panel 7 integration source in the repo, 2026-12-10:** `webflow/about-embed.html`
+      is a snapshot of the live ABOUT Embed. Webflow holds the running copy (the Next.js
+      app serves `/app`, not `/`). To change it: edit the file, paste into the Embed,
+      publish, re-snapshot.
+- [x] Captions wired to Rive events — already live. The embed listens for `cueIntro` /
+      `cueBody` / `cueGlitch` and reveals the matching `.hs-cue`; scroll cues are gone.
+- [x] Placeholder GIF replaced — the mount now holds a `C64_1.png` poster, swapped for
+      the Rive canvas on load.
+- [ ] **Panel 7 captions are invisible on the live site.** The embed hides all three
+      `.hs-cue` blocks and shows them only when a Rive event fires; monitors4 has no
+      events, so visitors see no Panel 7 text. Fix when the state machine lands, or
+      sooner with a fallback that shows the Intro caption on play.
+- [ ] **Live Panel 7 caption still reads "Apple II ci".** Change it to "Apple II" in
+      `webflow/about-embed.html` and in the Embed.
+- [ ] Implement the D11 lifecycle. Live code is lazy-instantiate on entry (done) but
+      `pause()` / `play()` on exit and re-entry, which resumes mid-sequence instead of
+      restarting. D11 calls for teardown and re-instantiate.
+- [ ] Pin the Rive runtime. The embed loads `@rive-app/canvas@2` from unpkg, which
+      floats to whatever 2.x is newest; pin an exact version.
 
 ### Six CASE graphics
 
@@ -355,8 +376,10 @@ Rules learned the hard way:
       (PowerShell installer + `rive doctor`).
 - [x] `rivet` confirmed, 2026-11-27: a design-variant tool (`rivet_design_context`,
       `rivet_variants`, `rivet_status`), not a Rive server. It does not read or write `.riv`.
-- [ ] **Commit the §4 verification harness to this repo** — before the Panel 7
-      integration code, so it is ready when the first Glitch export lands.
+- [x] **§4 verification harness committed, 2026-12-10:** `tools/rive-verify`. One
+      command per export; see its README. Calibrated against monitors4: frame counts
+      match, Intro typing starts at 0.23s (doc: 0.25s), Glitch shows no motion,
+      Timeline 1 moves at 17–20s — all as previously measured.
 - [ ] Decide whether a Rive MCP exists and is needed; until then, Rive work goes through
       the editor, Rive CLI, and the npm runtime harness (§4).
 
