@@ -330,12 +330,10 @@ Rules learned the hard way:
       integration (not custom code, which is why the 12-08 custom-code read missed it),
       and the panel script sits in an Embed element in ABOUT — `.hs-viewport`,
       `.hs-track`, `.hs-panel`, `.hs-cue`, `.hs-rive`, `ScrollTrigger.create`. The
-      `overflow-x: auto` drag scroller in the page footer is older code still present.
+      `overflow-x: auto` drag scroller in the page footer was older code (removed 12-10).
 - [x] **Three.js r128 loader removed** from Site settings → Custom code → Head, and the
       site published with the 27 Nov Designer edits, 2026-12-10. Verified on the live
       site: no `three.min.js` on `/` or `/squeeze`; the panel scroll is still present.
-- [ ] Retire the leftover drag-scroller handler and the `.case_card` "reveal 3D" CSS in
-      the Home page footer, once checked against the live layout.
 - [x] **Panel 7 integration source in the repo, 2026-12-10:** `webflow/about-embed.html`
       is a snapshot of the live ABOUT Embed. Webflow holds the running copy (the Next.js
       app serves `/app`, not `/`). To change it: edit the file, paste into the Embed,
@@ -356,9 +354,18 @@ Rules learned the hard way:
       - **Runtime pinned** to `@rive-app/canvas@2.55.1` (was the floating `@2`). The
         harness uses the same version.
       Also: showing one caption now hides the others, since all three share one spot.
-- [ ] **Remove the duplicate drag-scroller script** in the Home page footer. It is pasted
-      twice; the second copy throws `Identifier 'aboutSection' has already been
-      declared` on every page load (present on the live site before the embed change).
+- [x] **Drag-scroller scripts removed, 2026-12-10.** There were two copies, one in Site
+      settings → Custom code → Footer code and one in Home Page settings → Custom code →
+      Before `</body>` tag; the second threw `Identifier 'aboutSection' has already been
+      declared` on every load. Both deleted and published. Verified live: no drag script,
+      no page errors, marquee still animating, Panel 7 behaviour unchanged.
+- [ ] Leftover CSS in Home Page settings → Before `</body>` tag: the `.case_card`
+      "reveal 3D" styles and the `section[class*="ABOUT"] { overflow-x: auto; cursor:
+      grab }` rules (no drag script remains to use the grab cursor). Keep the marquee
+      `@keyframes` there — it's now the only copy.
+- [ ] Trade Gothic LT Extended `.ttf` fails to decode in the browser (OTS `cmap` parse
+      error), so it falls back to another font. Re-export or convert the font file (e.g.
+      WOFF2) and re-upload in Webflow → Site settings → Fonts.
 - [ ] Rive Events are deprecated in favour of data binding (runtime console warning,
       "will be removed in a future major version"). Fine on pinned 2.x; revisit D8
       before any move to a 3.x runtime.
