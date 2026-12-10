@@ -316,6 +316,10 @@ Rules learned the hard way:
 - [ ] Resolve the `ViewModel1` "text" binding — clear it or use it deliberately.
 - [ ] Reduce 2.4 MB. Downsample the bitmaps; consider out-of-band assets if the screens
       need to be swappable at runtime.
+- [ ] **The C64 screen does not fill the artboard.** It sits a few pixels short on the
+      left, right and bottom, so the screens behind it show along those edges (harness
+      snapshot, Intro at 1s; visible on the site). Scale `C64_1` to cover 460 × 345, or
+      hide the other screens on Intro — the Solo restructure would do the latter.
 
 ### Panel 7 integration
 
@@ -340,17 +344,24 @@ Rules learned the hard way:
       `cueBody` / `cueGlitch` and reveals the matching `.hs-cue`; scroll cues are gone.
 - [x] Placeholder GIF replaced — the mount now holds a `C64_1.png` poster, swapped for
       the Rive canvas on load.
-- [ ] **Panel 7 captions are invisible on the live site.** The embed hides all three
-      `.hs-cue` blocks and shows them only when a Rive event fires; monitors4 has no
-      events, so visitors see no Panel 7 text. Fix when the state machine lands, or
-      sooner with a fallback that shows the Intro caption on play.
-- [ ] **Live Panel 7 caption still reads "Apple II ci".** Change it to "Apple II" in
-      `webflow/about-embed.html` and in the Embed.
-- [ ] Implement the D11 lifecycle. Live code is lazy-instantiate on entry (done) but
-      `pause()` / `play()` on exit and re-entry, which resumes mid-sequence instead of
-      restarting. D11 calls for teardown and re-instantiate.
-- [ ] Pin the Rive runtime. The embed loads `@rive-app/canvas@2` from unpkg, which
-      floats to whatever 2.x is newest; pin an exact version.
+- [ ] **Paste the updated embed into Webflow and publish.** `webflow/about-embed.html`
+      (2026-12-10) fixes four things on the live site, tested in headless Edge against a
+      copy of the live page:
+      - **Captions were invisible** — they appeared only on Rive events, and monitors4
+        has none. Now, with no state machine set, the Intro caption shows when Panel 7
+        starts playing.
+      - **"Apple II ci"** in the live caption → "Apple II".
+      - **D11 lifecycle:** exit now tears the instance down and restores the poster;
+        re-entry creates a fresh instance, so the sequence restarts. Was pause/play.
+      - **Runtime pinned** to `@rive-app/canvas@2.55.1` (was the floating `@2`). The
+        harness uses the same version.
+      Also: showing one caption now hides the others, since all three share one spot.
+- [ ] **Remove the duplicate drag-scroller script** in the Home page footer. It is pasted
+      twice; the second copy throws `Identifier 'aboutSection' has already been
+      declared` on every page load (present on the live site before the embed change).
+- [ ] Rive Events are deprecated in favour of data binding (runtime console warning,
+      "will be removed in a future major version"). Fine on pinned 2.x; revisit D8
+      before any move to a 3.x runtime.
 
 ### Six CASE graphics
 

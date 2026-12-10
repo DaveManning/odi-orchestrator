@@ -1,8 +1,9 @@
 <!--
-  SNAPSHOT of the live ABOUT section Embed on davemanning.com (/), taken 2026-12-10
-  from the published page. Webflow is the running copy; this file is the source of
-  record. To change it: edit here, paste into the ABOUT Embed in the Designer,
-  publish, then re-snapshot. See program.md §6, Panel 7 integration.
+  Source of record for the ABOUT section Embed on davemanning.com (/). Webflow holds
+  the running copy. To change it: edit here, paste everything BELOW this comment into
+  the ABOUT Embed in the Designer, publish. See program.md §6, Panel 7 integration.
+  2026-12-10: snapshot of live + captions fallback, "Apple II", D11 teardown, pinned
+  runtime. Not yet pasted into Webflow.
 -->
 <!--
   ============================================================
@@ -211,7 +212,7 @@
       <img src="https://cdn.prod.website-files.com/665dc6d404f483159d229613/69d2c02e24356917abf8b116_C64_1.png" alt="A Commodore 64 boot screen" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;">
     </div>
     <div class="hs-cue" style="position:absolute;top:77.9167%;width:96.8056%;margin:0;font-size:2.7778cqw;line-height:1;font-weight:800;color:#fff;text-align:center;z-index:1;left:50%;transform:translateX(-50%);">
-      <p style="margin:0;">In 1983, Dave bought a second-hand Commodore 64, soon followed by an IBM 5170 for business and an Apple II ci for fun.</p>
+      <p style="margin:0;">In 1983, Dave bought a second-hand Commodore 64, soon followed by an IBM 5170 for business and an Apple II for fun.</p>
       <p style="margin:1.1111cqw 0 0;font-size:3.3333cqw;color:#f52f57;">The Digital Age, and its attendant Techno-Mania, had arrived.</p>
     </div>
     <p class="hs-cue" style="position:absolute;top:77.7083%;width:95%;margin:0;font-size:2.7778cqw;line-height:1.1;font-weight:800;color:#fff;text-align:center;z-index:1;left:50%;transform:translateX(-50%);">
@@ -231,17 +232,18 @@
   var DWELL = 1.2;
   var PARALLAX = 3;
 
-  // monitors4.riv: State Machine 1 has no inputs/states yet (frozen frame),
-  // so this builds against the Intro animation directly — proves CDN fetch,
-  // CORS, artboard resolution, 4:3 sizing, lazy instantiation and pause-on-
-  // exit. Swap in stateMachine once events are authored; the three caption
-  // reveals below listen for Rive Events named cueIntro / cueBody / cueGlitch.
+  // monitors4.riv: State Machine 1 has no states or events yet (frozen frame),
+  // so this plays the Intro animation directly and shows the Intro caption
+  // itself. Once the state machine is authored, set stateMachine below: the
+  // captions then follow Rive Events named cueIntro / cueBody / cueGlitch
+  // (verify with tools/rive-verify --expect-events cueIntro,cueBody,cueGlitch).
+  // Runtime is pinned to an exact version, the same one tools/rive-verify uses.
   var RIVE = {
     src: 'https://cdn.prod.website-files.com/665dc6d404f483159d229613/6b08ca4f0bef7669cb49a3c8_monitors4.riv',
     artboard: 'Artboard',
     animations: ['Intro'],
     stateMachine: null, // 'State Machine 1', once it has events authored
-    runtime: 'https://unpkg.com/@rive-app/canvas@2/rive.js',
+    runtime: 'https://unpkg.com/@rive-app/canvas@2.55.1/rive.js',
   };
   var CUE_EVENTS = ['cueIntro', 'cueBody', 'cueGlitch'];
 
@@ -273,16 +275,25 @@
 
     gsap.registerPlugin(ScrollTrigger);
 
-    // --- Rive: plays on its own clock, independent of scroll. Instantiated
-    // lazily when panel 7 approaches the viewport, paused whenever it leaves. ---
+    // --- Rive (D11): plays on its own clock, independent of scroll. Created
+    // when panel 7 enters view, torn down when it leaves; re-entry starts the
+    // sequence from scratch. pause()/play() would resume mid-sequence, and
+    // stop()/reset() do not rewind in the runtime (measured), so teardown it is. ---
     var riveInstance = null;
-    var riveLoading = false;
+    var runtimeState = 'none'; // none | loading | ready
+    var inView = false;
     var mount = document.getElementById('hs-rive-mount');
+    var poster = mount ? Array.prototype.slice.call(mount.childNodes) : [];
 
+    // Captions share one spot under the screen: showing one hides the others.
     function revealCue(i) {
       var cue = cues[i];
       if (!cue) return;
-      gsap.fromTo(cue, { opacity: 0, y: '1.5cqw' }, { opacity: 1, y: 0, duration: 0.5, ease: 'power3.out' });
+      cues.forEach(function (other, j) {
+        if (j !== i) gsap.to(other, { opacity: 0, duration: 0.3, overwrite: true });
+      });
+      gsap.fromTo(cue, { opacity: 0, y: '1.5cqw' },
+        { opacity: 1, y: 0, duration: 0.5, ease: 'power3.out', overwrite: true });
     }
 
     function handleRiveEvent(e) {
@@ -292,51 +303,62 @@
     }
 
     function resetCues() {
+      gsap.killTweensOf(cues);
       gsap.set(cues, { opacity: 0 });
     }
 
-    function ensureRive() {
-      if (riveInstance || riveLoading || !RIVE.src || !mount) return;
-      riveLoading = true;
-      var start = function () {
-        var canvas = document.createElement('canvas');
-        canvas.style.width = '100%';
-        canvas.style.height = '100%';
-        canvas.style.display = 'block';
-        mount.replaceChildren(canvas);
-        riveInstance = new window.rive.Rive({
-          canvas: canvas,
-          src: RIVE.src,
-          artboard: RIVE.artboard,
-          animations: RIVE.stateMachine ? undefined : RIVE.animations,
-          stateMachines: RIVE.stateMachine || undefined,
-          autoplay: true,
-          onLoad: function () {
-            riveInstance.resizeDrawingSurfaceToCanvas();
-          },
-        });
-        riveInstance.on(window.rive.EventType.RiveEvent, handleRiveEvent);
-      };
-      if (window.rive) {
-        start();
-      } else {
-        var tag = document.createElement('script');
-        tag.src = RIVE.runtime;
-        tag.onload = start;
-        document.body.appendChild(tag);
-      }
+    function startRive() {
+      if (riveInstance || !inView) return;
+      var canvas = document.createElement('canvas');
+      canvas.style.width = '100%';
+      canvas.style.height = '100%';
+      canvas.style.display = 'block';
+      mount.replaceChildren(canvas);
+      var instance = new window.rive.Rive({
+        canvas: canvas,
+        src: RIVE.src,
+        artboard: RIVE.artboard,
+        animations: RIVE.stateMachine ? undefined : RIVE.animations,
+        stateMachines: RIVE.stateMachine || undefined,
+        autoplay: true,
+        onLoad: function () {
+          if (instance !== riveInstance) return; // torn down while loading
+          instance.resizeDrawingSurfaceToCanvas();
+          // No state machine means no events: show the Intro caption ourselves.
+          if (!RIVE.stateMachine) revealCue(0);
+        },
+      });
+      instance.on(window.rive.EventType.RiveEvent, handleRiveEvent);
+      riveInstance = instance;
+    }
+
+    function enterRive() {
+      inView = true;
+      if (runtimeState === 'ready') return startRive();
+      if (runtimeState === 'loading') return; // startRive runs when it arrives
+      if (window.rive) { runtimeState = 'ready'; return startRive(); }
+      runtimeState = 'loading';
+      var tag = document.createElement('script');
+      tag.src = RIVE.runtime;
+      tag.onload = function () { runtimeState = 'ready'; startRive(); };
+      tag.onerror = function () { runtimeState = 'none'; };
+      document.body.appendChild(tag);
+    }
+
+    function exitRive() {
+      inView = false;
+      resetCues();
+      if (!riveInstance) return;
+      riveInstance.cleanup();
+      riveInstance = null;
+      mount.replaceChildren.apply(mount, poster);
     }
 
     if (mount && RIVE.src && 'IntersectionObserver' in window) {
       var io = new IntersectionObserver(function (entries) {
         entries.forEach(function (entry) {
-          if (entry.isIntersecting) {
-            ensureRive();
-            if (riveInstance) riveInstance.play();
-          } else {
-            if (riveInstance) riveInstance.pause();
-            resetCues();
-          }
+          if (entry.isIntersecting) enterRive();
+          else exitRive();
         });
       }, { root: viewport, threshold: 0.6 });
       io.observe(mount);

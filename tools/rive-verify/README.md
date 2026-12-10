@@ -85,8 +85,8 @@ It prints `PASS` or `FAIL` and exits non-zero on failure. The event names are fi
 
 ## Notes
 
-- The runtime version is pinned in `package.json`. The live embed loads
-  `@rive-app/canvas@2` from unpkg, which floats; see `program.md`.
-- Measured against 2.59.0: animation metadata (`duration` in frames, `fps`, `loopValue`)
+- The runtime is pinned to **2.55.1** in `package.json`, the same version the live embed
+  loads (`webflow/about-embed.html`). Change both together.
+- Measured against 2.55.1 and 2.59.0: animation metadata (`duration` in frames, `fps`, `loopValue`)
   is on the `LinearAnimation`, not the instance, despite what the type file says. The
   WASM is requested as `canvas_advanced.wasm` but ships as `rive.wasm`.
