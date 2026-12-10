@@ -312,11 +312,17 @@ Rules learned the hard way:
 
 - [x] `monitors4.riv` published to Webflow CDN, 2026-11-26, byte-identical to local:
       `https://cdn.prod.website-files.com/665dc6d404f483159d229613/6b08ca4f0bef7669cb49a3c8_monitors4.riv`
-- [ ] **Reconcile the live site with this document.** As of 2026-12-08 the site's custom
-      code contains no GSAP or ScrollTrigger; the ABOUT section is an `overflow-x: auto`
-      drag scroller. Three.js r128 is still loaded site-wide from cdnjs despite D3.
-      Determine whether the GSAP implementation lives in an Embed element, and remove
-      the Three.js loader once the CASE embeds are gone.
+- [x] **Live site checked, 2026-12-10** (published HTML of `/`). The pinned GSAP scroll
+      **is live**: GSAP 3.15.0 + ScrollTrigger load via Webflow's built-in GSAP
+      integration (not custom code, which is why the 12-08 custom-code read missed it),
+      and the panel script sits in an Embed element in ABOUT — `.hs-viewport`,
+      `.hs-track`, `.hs-panel`, `.hs-cue`, `.hs-rive`, `ScrollTrigger.create`. The
+      `overflow-x: auto` drag scroller in the page footer is older code still present.
+- [ ] **Remove the Three.js r128 loader** from Site settings → Custom code → Head. Nothing
+      on `/` references `THREE`, and there is no canvas, WebGL or `.gltf` on the page;
+      it is dead weight on every page view, `/squeeze` included.
+- [ ] Retire the leftover drag-scroller handler and the `.case_card` "reveal 3D" CSS in
+      the Home page footer, once checked against the live layout.
 - [ ] Keep the Panel 7 integration source in this repo (embed values are in §2). The
       running copy goes into Webflow custom code: the Next.js app serves `/app`, not `/`,
       so code here does not execute on the landing page.
