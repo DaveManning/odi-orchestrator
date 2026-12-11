@@ -363,9 +363,25 @@ Rules learned the hard way:
       "reveal 3D" styles and the `section[class*="ABOUT"] { overflow-x: auto; cursor:
       grab }` rules (no drag script remains to use the grab cursor). Keep the marquee
       `@keyframes` there — it's now the only copy.
-- [ ] Trade Gothic LT Extended `.ttf` fails to decode in the browser (OTS `cmap` parse
-      error), so it falls back to another font. Re-export or convert the font file (e.g.
-      WOFF2) and re-upload in Webflow → Site settings → Fonts.
+- [x] **Trade Gothic purged, 2026-12-11.** Replaced everywhere by `Archivoexpanded 125`
+      (WOFF2 custom font: 400 default, 600, 700), which also settles the old decode error.
+      All styles, the `body` tag and the font variable were switched, then the Trade Gothic
+      files deleted. Verified live on `/` and `/squeeze`: no Trade Gothic in HTML or CSS.
+      Note: both pages carry the class `Body 3`, which overrides the `body` tag; set the
+      page default there.
+- [x] **Red Hat Display loads from Site settings → Custom code → Head, 2026-12-11.** The
+      ABOUT embed needs 600, 800 and 900 italic; Webflow's font picker stops at 700, so a
+      Google Fonts `<link>` supplies them. Don't remove it: without it the ABOUT headlines
+      fall back to a system font, wrap and overlap. It replaced a script fragment, left
+      behind without its `<script>` tag, that printed as text at the top of both pages.
+- [x] **Layout fixes live, 2026-12-11:** `/squeeze` pricing stacks at 991px and below
+      (classes `pricing stack`, `pricing plan 2`, `pricing plan 3`) and the stapler section
+      at 767px; Home header and case-study lists fit phones; `page wrapper` is 100% wide at
+      1920px+ (Home was 9,293px). Checked in headless Edge from 320 to 1920px.
+- [ ] Layout leftovers: the Home hero image runs off phones and small tablets (fixed 140px
+      left margin); at 1920px+ `/squeeze` has Open Sans on `Bold Text 5` and dark grey
+      pricing intro text on blue; `/squeeze` testimonials overflow slightly at 320px.
+- [ ] `/squeeze` pricing descriptions are still "Lorem ipsum" on the live site.
 - [ ] Rive Events are deprecated in favour of data binding (runtime console warning,
       "will be removed in a future major version"). Fine on pinned 2.x; revisit D8
       before any move to a 3.x runtime.
